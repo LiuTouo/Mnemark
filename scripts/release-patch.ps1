@@ -73,16 +73,47 @@ function Remove-KeyEnvironment {
 if ($SetupKey) {
     $raw = $env:TAURI_SIGNING_PRIVATE_KEY
     if (-not $raw) {
-        $answer = Read-Host "Path to the minisign private key file (or paste the key text)"
-        $resolved = $null
-        try { $resolved = (Resolve-Path -LiteralPath $answer -ErrorAction Stop).Path } catch { $resolved = $null }
-        $raw = if ($resolved) { [System.IO.File]::ReadAllText($resolved, $utf8) } else { $answer }
+        Write-Host "Private key: paste the file PATH, or the key text itself."
+        $first = (Read-Host "  first line").Trim()
+        if ($first.StartsWith("untrusted comment:")) {
+            # Raw minisign text is exactly two lines; a paste feeds them one
+            # Read-Host call at a time.
+            $raw = "$first`n$((Read-Host "  second line").Trim())"
+        } else {
+            $raw = $first
+        }
     }
-    $raw = $raw.Trim()
-    if (-not $raw.StartsWith("untrusted comment:")) {
-        throw "Not a minisign private key (must start with 'untrusted comment:')"
+    # A dragged-in file shows up quoted; a pasted path often carries both.
+    $raw = $raw.Trim().Trim('"').Trim("'").Trim()
+    # Two valid shapes: the base64-wrapped key that `tauri signer generate -w`
+    # writes (and that TAURI_SIGNING_PRIVATE_KEY requires), or the raw
+    # "untrusted comment:" + base64 text pasted from a password manager.
+    if (-not ($raw.StartsWith("dW50cnVzdGVkIGNvbW1lbnQ6") -or $raw.StartsWith("untrusted comment:"))) {
+        $path = (Resolve-Path -LiteralPath $raw -ErrorAction SilentlyContinue).Path
+        if (-not $path) {
+            throw "Not a key and not an existing file: '$raw'"
+        }
+        $raw = [System.IO.File]::ReadAllText($path, $utf8).Trim()
+        if (-not ($raw.StartsWith("dW50cnVzdGVkIGNvbW1lbnQ6") -or $raw.StartsWith("untrusted comment:"))) {
+            throw "File is not a minisign private key: $path"
+        }
     }
-    $pw = Read-Host "Key password (blank when the key has none)"
+    if ($raw.StartsWith("untrusted comment:")) {
+        if (-not $raw.EndsWith("`n")) { $raw += "`n" }
+        $raw = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($raw))
+    }
+    # Cheap sanity check that survives a truncated paste (the signer's own
+    # error message is much less clear).
+    try { $decoded = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($raw)) }
+    catch { throw "Key is not valid base64: $($_.Exception.Message)" }
+    if (-not $decoded.StartsWith("untrusted comment:")) {
+        throw "Decoded key is not a minisign private key (truncated paste?)"
+    }
+
+    $secure = Read-Host "Key password (blank when the key has none)" -AsSecureString
+    $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+    try { $pw = [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
+    finally { [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
 
     New-Item -ItemType Directory -Force $keyDir | Out-Null
     Protect-Secret $raw $keyFile
