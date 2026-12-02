@@ -20,8 +20,10 @@
 # commands only, so npm/cargo/rustc never see it (see the build section).
 # Rotation procedure: docs/release-key-rotation.md.
 #
-# Resume behavior: if the script stops after bump (CHANGELOG unfilled), fill
-# CHANGELOG.md and re-run the same command — bump is idempotent. Unrelated
+# Resume behavior: a run that stopped after the bump leaves Cargo.toml at the
+# target version with no tag yet, so re-running the same command picks that
+# version up (bump is skipped — CHANGELOG already has the section). Fill in
+# CHANGELOG.md and re-run. Unrelated
 # dirty/untracked files are allowed as long as they cannot affect the build
 # (anything under src/ or src-tauri/, or root build inputs, must be clean —
 # the binaries are built from this tree and must match the tag). Commit and
@@ -191,8 +193,18 @@ $current = (Select-String -Path $cargoPath -Pattern '^version = "([^"]+)"').Matc
 if (-not $current) { throw "Could not find package version in $cargoPath" }
 
 if ($Version -eq "") {
-    $parts = $current.Split(".")
-    $Version = "$($parts[0]).$($parts[1]).$([int]$parts[2] + 1)"
+    # Resume: a version bumped into Cargo.toml but not yet tagged is this run's
+    # release. Only a shipped (tagged) version moves on to the next patch.
+    $tagged = $false
+    git rev-parse -q --verify "refs/tags/v$current" *> $null
+    if ($LASTEXITCODE -eq 0) { $tagged = $true }
+    if ($tagged) {
+        $parts = $current.Split(".")
+        $Version = "$($parts[0]).$($parts[1]).$([int]$parts[2] + 1)"
+    } else {
+        $Version = $current
+        Write-Host "Resuming $current (no tag v$current yet)"
+    }
 }
 if ($Version -notmatch '^\d+\.\d+\.\d+$') {
     throw "Version must be semver (e.g. 0.8.22), got: $Version"
