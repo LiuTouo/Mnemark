@@ -4,6 +4,12 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號遵循[語意化版本](https://semver.org/lang/zh-TW/)。
 
+## [0.8.29] - 2026-12-02
+
+### Fixed
+
+- 按下更新後不再立刻出現「立即重新啟動」，避免下載中途重啟而中斷更新；重啟按鈕改在下載完成後才顯示
+
 ## [0.8.28] - 2026-12-02
 
 本版無使用者可見變更，只調整發布流程本身。
@@ -786,6 +792,7 @@
 
 - 初始版本：剪貼簿監聽（文字／圖片／檔案路徑）、SHA-256 內容去重、容量限制與淘汰、釘選（上限 10 則、永不淘汰）、即時搜尋、Raycast 風格浮動面板（`Ctrl+Shift+V`）、貼上模擬、刪除復原、系統匣常駐、排除清單、深淺色主題跟隨系統、免安裝可攜（設定存於 exe 旁）
 
+[0.8.29]: https://github.com/LiuTouo/Mnemark/compare/v0.8.28...v0.8.29
 [0.8.28]: https://github.com/LiuTouo/Mnemark/compare/v0.8.27...v0.8.28
 [0.8.27]: https://github.com/LiuTouo/Mnemark/compare/v0.8.26...v0.8.27
 [0.8.26]: https://github.com/LiuTouo/Mnemark/compare/v0.8.25...v0.8.26
