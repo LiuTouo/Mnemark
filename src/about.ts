@@ -64,16 +64,17 @@ async function installedCheck() {
 }
 
 async function installedInstall() {
-  showContextual("btn-restart");
+  show("btn-install-update", false);
   setStatus(t("installing"));
   try {
     await invoke<string>("install_update");
-    // Windows exits during install; this is only a fallback if the platform's
-    // updater returns without relaunching.
+    // Windows exits during install; this only runs if the platform's updater
+    // returns without relaunching, i.e. the download already finished.
     showContextual("btn-restart");
   } catch (err) {
     console.error("Install failed:", err);
     setStatus(t("updateError"));
+    showContextual(null);
   }
 }
 
