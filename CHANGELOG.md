@@ -4,6 +4,20 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號遵循[語意化版本](https://semver.org/lang/zh-TW/)。
 
+## [0.8.28] - 2026-12-02
+
+本版無使用者可見變更，只調整發布流程本身。
+
+### Changed
+
+- 發布改在維護者本機完成（編譯、簽章、上傳），不再消耗 GitHub Actions 額度
+- 簽章私鑰改以 Windows DPAPI 加密存放，且只在簽章指令執行期間載入，不再長時間留在環境變數中
+- 安裝檔改為先編譯後個別簽章，編譯過程（npm／cargo／建置腳本）完全接觸不到金鑰
+
+### Fixed
+
+- 發布腳本會沿用上一次留下的簽章檔，導致簽章與安裝檔內容不符
+
 ## [0.8.27] - 2026-11-19
 
 ### Fixed
@@ -772,6 +786,7 @@
 
 - 初始版本：剪貼簿監聽（文字／圖片／檔案路徑）、SHA-256 內容去重、容量限制與淘汰、釘選（上限 10 則、永不淘汰）、即時搜尋、Raycast 風格浮動面板（`Ctrl+Shift+V`）、貼上模擬、刪除復原、系統匣常駐、排除清單、深淺色主題跟隨系統、免安裝可攜（設定存於 exe 旁）
 
+[0.8.28]: https://github.com/LiuTouo/Mnemark/compare/v0.8.27...v0.8.28
 [0.8.27]: https://github.com/LiuTouo/Mnemark/compare/v0.8.26...v0.8.27
 [0.8.26]: https://github.com/LiuTouo/Mnemark/compare/v0.8.25...v0.8.26
 [0.8.25]: https://github.com/LiuTouo/Mnemark/compare/v0.8.24...v0.8.25
