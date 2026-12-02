@@ -9,6 +9,24 @@
 
 私密鑰只存在 GitHub secrets：`TAURI_SIGNING_PRIVATE_KEY`、`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`，位於 `release-signing` environment（非 repo 層級）。
 
+## 本機發布的金鑰存放
+
+`npm run release` 在本機簽章（`release.yml` 只剩 `workflow_dispatch`，不耗 Actions 額度），所以本機也需要一把。**不要**用使用者環境變數（registry 明文、永久、任何同使用者程序可讀、會進備份）。
+
+```
+npm run release -- -SetupKey
+```
+
+輸入私鑰檔案路徑（或貼上全文）+ 密碼。腳本會：
+
+1. 以 DPAPI（CurrentUser）加密存到 `%LOCALAPPDATA%\Mnemark-release\release-key.dpapi`
+2. 刪掉 `HKCU\Environment` 的明文副本
+3. 執行時才解密到記憶體，且只注入簽章指令的環境
+
+`TAURI_SIGNING_PRIVATE_KEY` 若仍留在環境變數（例如 CI 或借用的鑰），腳本會優先採用並在 preflight 警告；該變數會在讀取後立刻從 process 環境移除，不會傳給 `npm test`、`cargo`、vite 或任何 build script。
+
+DPAPI 的保護邊界：防磁碟/備份/其他使用者帳號讀取，**不防**已在你登入 session 內執行的惡意程式。需要抵抗本機完全遭攻陷，得改成每次發布手動解鎖（金鑰放密碼管理器或離線媒體，不入 DPAPI store）。
+
 ## 核心約束：換鑰必須跨兩個 release
 
 Client 永遠用「自己 build 內嵌的 pubkey」驗證下一版。直接換鑰簽新版，所有舊 client 會拒絕更新。所以：
@@ -29,7 +47,7 @@ X 是唯一一座「舊鑰簽、新公鑰內嵌」的橋。懷疑外洩時，這
 2. 開 PR：把 `tauri.conf.json` 的 `plugins.updater.pubkey` 與 `update.rs` 的 `UPDATE_PUBKEY` **都**換成新公鑰。跑測試（`UPDATE_PUBKEY` 相關測試會紅，因為測試 fixture 是舊鑰簽的——照 `update.rs` 測試註解重新產生 fixture，或確認測試本來就用獨立測試鑰）。
 3. 合併後 tag release X（例：`v0.9.0`）。workflow 會在 `release-signing` environment 等你批准 → 批准 → 產物以**舊私鑰**簽出。
 4. **驗證 X**：舊版 client 能更新到 X（updater 成功）；About 頁 portable 更新流程成功。
-5. 換 secrets：repo Settings → Environments → `release-signing` → 更新 `TAURI_SIGNING_PRIVATE_KEY`（新私鑰全文，含 `untrusted comment:` 開頭）與 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。**刪除**舊私鑰的所有備份與本機檔案。
+5. 換 secrets：repo Settings → Environments → `release-signing` → 更新 `TAURI_SIGNING_PRIVATE_KEY`（新私鑰全文，含 `untrusted comment:` 開頭）與 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。同時在本機重跑 `npm run release -- -SetupKey`，把 `%LOCALAPPDATA%\Mnemark-release` 的舊鑰換掉。**刪除**舊私鑰的所有備份與本機檔案。
 6. 之後第一個 release X+1 以新鑰簽。拿 X 的機器驗證能更新到 X+1。
 7. 在 CHANGELOG 或 release notes 註記輪替完成日期。
 
