@@ -13,7 +13,7 @@
 
 Everything you copy leaves a mark — Mnemark keeps those marks searchable, so you can always find your way back to something you've copied before.
 
-Mnemark is a clipboard manager for Windows. Press a global shortcut to open a compact floating panel, search your recent clips, and paste one back into the app you were using.
+Mnemark is a clipboard manager for Windows. Press a global shortcut to open the workspace: the clip list in the middle, drawers and preview on either side. Search your clips and paste one back into the app you were using.
 
 ## Requirements
 
@@ -30,12 +30,12 @@ Download the latest version from [GitHub Releases](https://github.com/LiuTouo/Mn
 | Installer (`*-setup.exe`) | You want a conventional installation | Downloads and installs signed updates in the background when automatic updates are enabled | `%APPDATA%\Mnemark` |
 | Portable (`*-portable.exe`) | You want a standalone executable | Checks and downloads a new executable from the About window; you replace the old file manually | Same folder as the executable |
 
-The portable edition requires no installation and does not write to the registry. Both editions offer an optional launch-at-startup setting.
+The portable edition requires no installation and does not write to the registry. Both editions start at login by default; you can turn that off in Settings.
 
 ## Quick start
 
 1. Download and run the installer or the portable executable.
-2. Mnemark sits in the system tray — there is no main window.
+2. Mnemark sits in the system tray — there is no main window. The tutorial opens automatically on first launch.
 3. Copy text, images, or files as usual.
 4. Press `Ctrl+Shift+V` to open your clipboard history.
 5. Select a clip to paste it into the application you were using.
@@ -44,17 +44,20 @@ The global shortcut can be changed in Settings. If another application already o
 
 ## Features
 
-- Capture text, images, and copied files
+- Capture text, images, links, and copied files
 - Instant search across clip content and source application
+- Filter by type (text, image, files, links), with an option to remember the last filter
 - Full keyboard control, with optional `j` / `k` navigation
 - Pin important clips (up to 10) so capacity limits never evict them
 - Paste back into the previous app, or copy without closing the panel
-- Drawers: drag clips into separate drawers to keep them organized
-- Optional persistent history
+- Add a note to a clip; notes carry over into drawers
+- Multi-select to delete, add to, or remove from drawers in batches
+- Drawers: drag clips into separate drawers to keep them organized; the drawer shortcut is configurable in Settings
+- History is saved to disk by default; turn persistence off to keep it in memory only
 - Exclude clips copied from selected applications such as password managers
-- Pause monitoring from the system tray
+- Pause monitoring from the system tray and reopen the tutorial from there
 - Traditional Chinese and English interface
-- Adjustable theme and transparency
+- Adjustable theme, UI opacity, and UI scale
 - Preview is enabled by default and can be disabled in Settings
 
 ## Everyday controls
@@ -62,13 +65,14 @@ The global shortcut can be changed in Settings. If another application already o
 | Action | Result |
 | --- | --- |
 | `Ctrl+Shift+V` | Open or close the history panel |
+| `/` | Focus the search box |
 | Arrow keys or `j` / `k` | Move through clips (`j` / `k` must be enabled in Settings) |
 | `Enter` or click a clip | Paste the selected clip and close the panel |
 | `Esc` or click outside | Close the panel |
 | Pin | Keep a clip at the top, protected from automatic eviction |
 | Copy | Put a clip on the clipboard without closing the panel |
-| Delete | Remove a clip, with a 3-second undo |
-| Tray menu | Pause monitoring, open Settings or About, or quit |
+| Delete | Remove a clip, with a 4-second undo |
+| Tray menu | Pause monitoring, open Settings, Tutorial, or About, or quit |
 
 Search matches clip previews, source application names, and source window titles, case-insensitively.
 
@@ -85,9 +89,8 @@ Press the left `Alt` key (the default; changeable in Settings) or click the star
 
 ## Data and privacy
 
-- Clipboard history is kept in memory by default and disappears when Mnemark exits.
-- If you enable persistence in Settings, history is written to a `mnemark.db` file; disabling persistence deletes the stored history.
-- The installed edition stores its settings and data in `%APPDATA%\Mnemark`; the portable edition stores them next to the executable.
+- History is saved to disk by default: it is written to `mnemark.db` and survives a restart. Turning persistence off clears history on exit and deletes what was stored.
+- The installed edition stores its settings and data in `%APPDATA%\Mnemark` (`mnemark.config.json`, `mnemark.db`, `mnemark.log`) and migrates from the legacy `%APPDATA%\ClipFlow` on first launch; the portable edition stores them next to the executable.
 - 1Password, Bitwarden, and KeePass are excluded by default: content copied while one of them is in the foreground is never recorded. You can edit the exclusion list yourself.
 - Copies made while monitoring is paused are discarded and are not captured after monitoring resumes.
 - Text and image history limits are configurable. When a limit is exceeded, the oldest unpinned clips are removed first.
