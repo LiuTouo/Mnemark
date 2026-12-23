@@ -211,6 +211,22 @@ describe("Panel located Clip callers", () => {
     await vi.waitFor(() => expect(commandCalls("get_active_clip_preview").length).toBeGreaterThan(0));
   });
 
+  it("does not save the note when Enter is pressed on a dialog button", async () => {
+    await import("./main");
+    window.dispatchEvent(new Event("DOMContentLoaded"));
+    await vi.waitFor(() => expect(document.querySelectorAll("#clip-list .clip-item")).toHaveLength(2));
+
+    document.querySelector<HTMLButtonElement>("#clip-list .clip-item .more-btn")!.click();
+    document.querySelector<HTMLButtonElement>("#clip-action-menu button")!.click();
+    const noteCancel = document.getElementById("note-cancel") as HTMLButtonElement;
+    noteCancel.focus();
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    noteCancel.dispatchEvent(enter);
+
+    expect(enter.defaultPrevented).toBe(false);
+    expect(commandCalls("set_located_clip_note")).toHaveLength(0);
+  });
+
   it("preserves scroll when toggling older rows and still scrolls for keyboard navigation", async () => {
     await import("./main");
     window.dispatchEvent(new Event("DOMContentLoaded"));
