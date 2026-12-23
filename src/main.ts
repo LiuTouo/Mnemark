@@ -1102,7 +1102,7 @@ noteModal.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     e.preventDefault();
     closeNoteModal();
-  } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+  } else if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
     e.preventDefault();
     void saveNote();
   } else if (e.key === "Tab") {

@@ -194,7 +194,7 @@ describe("Panel located Clip callers", () => {
     document.querySelector<HTMLButtonElement>("#clip-action-menu button")!.click();
     const noteInput = document.getElementById("note-input") as HTMLTextAreaElement;
     noteInput.value = "memo";
-    (document.getElementById("note-save") as HTMLButtonElement).click();
+    noteInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     await vi.waitFor(() => {
       expect(commandCalls("set_located_clip_note")).toContainEqual([
         "set_located_clip_note",
